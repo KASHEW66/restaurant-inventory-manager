@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ item.name }}</h1>
+  <a class="button" href="{{ url_for('inv.edit_ingredient', item_id=item.id) }}">Edit</a>
+</div>
+
+<div class="cards">
+  <div class="card {{ 'warn' if item.stock <= item.reorder_level }}">
+    <div class="big">{{ item.stock|qty(item.unit) }}</div><div>in stock</div>
+  </div>
+  <div class="card"><div class="big">{{ item.reorder_level|qty(item.unit) }}</div><div>reorder level</div></div>
+  <div class="card"><div class="big">{{ (item.stock * item.unit_cost)|inr }}</div><div>stock value</div></div>
+</div>
+
+<div class="cols">
+  <section>
+    <h2>Update stock</h2>
+    <form method="post" action="{{ url_for('inv.adjust', item_id=item.id) }}" class="form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>What happened
+        <select name="reason">
+          <option value="purchase">Delivery received (+)</option>
+          <option value="waste">Wasted / spoiled (−)</option>
+          <option value="count">Physical count (set to)</option>
+        </select>
+      </label>
+      <label>Quantity ({{ item.unit }}) <input name="quantity" type="number" min="0" required></label>
+      <label>Note <input name="note" maxlength="200" placeholder="optional"></label>
+      <button>Save</button>
+    </form>
+  </section>
+  <section>
+    <h2>Used in</h2>
+    {% if used_in %}
+    <table>
+      {% for d in used_in %}
+      <tr><td><a href="{{ url_for('inv.dish', dish_id=d.id) }}">{{ d.name }}</a></td>
+          <td class="num">{{ d.quantity|qty(item.unit) }} / portion</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">Not in any recipe.</p>{% endif %}
+    <p class="muted">Supplier: {{ item.supplier or 'none' }}</p>
+  </section>
+</div>
+
+<h2>Recent movements</h2>
+<table>
+  <tr><th>When</th><th>Type</th><th class="num">Change</th><th>Note</th></tr>
+  {% for m in movements %}
+  <tr>
+    <td>{{ m.created_at }}</td><td><span class="tag {{ m.reason }}">{{ m.reason }}</span></td>
+    <td class="num {{ 'bad' if m.change < 0 }}">{{ '%+d'|format(m.change) }} {{ item.unit }}</td>
+    <td class="muted">{{ m.note }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Today</h1>
+
+<div class="cards">
+  <div class="card {{ 'warn' if low }}">
+    <div class="big">{{ low|length }}</div>
+    <div>item{{ 's' if low|length != 1 }} at or below reorder level</div>
+  </div>
+  <div class="card">
+    <div class="big">{{ open_orders }}</div>
+    <div>open purchase order{{ 's' if open_orders != 1 }}</div>
+  </div>
+  {% set short = portions|selectattr('portions', 'lt', 10)|list %}
+  <div class="card {{ 'warn' if short }}">
+    <div class="big">{{ short|length }}</div>
+    <div>dish{{ 'es' if short|length != 1 }} with fewer than 10 portions left</div>
+  </div>
+</div>
+
+<div class="cols">
+  <section>
+    <h2>Running low</h2>
+    {% if low %}
+    <table>
+      <tr><th>Ingredient</th><th class="num">In stock</th><th class="num">Reorder at</th><th>Supplier</th></tr>
+      {% for i in low %}
+      <tr>
+        <td><a href="{{ url_for('inv.ingredient', item_id=i.id) }}">{{ i.name }}</a></td>
+        <td class="num {{ 'bad' if i.stock == 0 }}">{{ i.stock|qty(i.unit) }}</td>
+        <td class="num">{{ i.reorder_level|qty(i.unit) }}</td>
+        <td>{{ i.supplier or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    <form method="post" action="{{ url_for('inv.generate_orders') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button>Draft purchase orders</button>
+    </form>
+    {% else %}
+    <p class="muted">Everything is above its reorder level.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>Portions available</h2>
+    <table>
+      <tr><th>Dish</th><th class="num">Can make</th><th>Limited by</th></tr>
+      {% for p in portions %}
+      <tr>
+        <td><a href="{{ url_for('inv.dish', dish_id=p.id) }}">{{ p.name }}</a></td>
+        <td class="num {{ 'bad' if p.portions < 10 }}">{{ p.portions }}</td>
+        <td class="muted">{{ p.limited_by }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+
+{% if usage %}
+<section>
+  <h2>Used in the last 7 days</h2>
+  <table>
+    <tr><th>Ingredient</th><th class="num">Used (sales + waste)</th></tr>
+    {% for u in usage %}
+    <tr><td>{{ u.name }}</td><td class="num">{{ u.used|qty(u.unit) }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

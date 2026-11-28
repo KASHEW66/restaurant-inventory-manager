@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ dish.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ dish.name }} <small class="muted">{{ dish.price|inr }}</small></h1>
+  <form method="post" action="{{ url_for('inv.toggle_dish', dish_id=dish.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="secondary">{{ 'Take off menu' if dish.active else 'Put back on menu' }}</button>
+  </form>
+</div>
+
+<p>Food cost per portion: <strong>{{ cost|inr }}</strong>
+  ({{ '%.0f'|format(cost / dish.price * 100) }}% of price, margin {{ (dish.price - cost)|inr }})</p>
+
+<table>
+  <tr><th>Ingredient</th><th class="num">Per portion</th><th class="num">Cost</th><th class="num">In stock</th><th></th></tr>
+  {% for line in lines %}
+  <tr>
+    <td><a href="{{ url_for('inv.ingredient', item_id=line.ingredient_id) }}">{{ line.name }}</a></td>
+    <td class="num">{{ line.quantity|qty(line.unit) }}</td>
+    <td class="num">{{ (line.quantity * line.unit_cost)|inr }}</td>
+    <td class="num">{{ line.stock|qty(line.unit) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('inv.remove_recipe_line', dish_id=dish.id, ingredient_id=line.ingredient_id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="link">remove</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">No ingredients yet. Add the first one below.</td></tr>
+  {% endfor %}
+</table>
+
+{% if options %}
+<h2>Add ingredient</h2>
+<form method="post" action="{{ url_for('inv.add_recipe_line', dish_id=dish.id) }}" class="form inline">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <select name="ingredient_id">
+    {% for i in options %}<option value="{{ i.id }}">{{ i.name }} ({{ i.unit }})</option>{% endfor %}
+  </select>
+  <input name="quantity" type="number" min="1" placeholder="Qty per portion" required>
+  <button>Add</button>
+</form>
+{% endif %}
+{% endblock %}

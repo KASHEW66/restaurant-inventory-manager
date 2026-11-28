@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Record sales{% endblock %}
+{% block content %}
+<h1>Record sales</h1>
+<p class="muted">Enter portions sold (for a service, or from the end-of-day POS report). Ingredients are
+deducted all at once. If anything would go below zero, nothing is deducted.</p>
+<form method="post" class="form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <table>
+    <tr><th>Dish</th><th class="num">Price</th><th class="num">Can make</th><th class="num">Sold</th></tr>
+    {% for d in menu %}
+    <tr>
+      <td>{{ d.name }}</td>
+      <td class="num">{{ d.price|inr }}</td>
+      <td class="num muted">{{ portions[d.id].portions if d.id in portions else '—' }}</td>
+      <td class="num"><input class="qty" name="dish_{{ d.id }}" type="number" min="0"
+                             value="{{ request.form.get('dish_' ~ d.id, '') }}"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <button>Record</button>
+</form>
+{% endblock %}

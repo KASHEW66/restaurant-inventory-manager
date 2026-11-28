@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}PO-{{ '%04d'|format(po.id) }}{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>PO-{{ '%04d'|format(po.id) }} <span class="tag {{ po.status }}">{{ po.status }}</span></h1>
+  <div class="actions">
+    {% set next = {'draft': [('sent', 'Mark as sent'), ('cancelled', 'Cancel')],
+                   'sent': [('received', 'Receive delivery'), ('cancelled', 'Cancel')]}.get(po.status, []) %}
+    {% for status, label in next %}
+    <form method="post" action="{{ url_for('inv.order_status', po_id=po.id) }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <button class="{{ 'secondary' if status == 'cancelled' }}">{{ label }}</button>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+
+<p>{{ po.supplier }} · {{ po.phone }} · {{ po.email }}<br>
+  <span class="muted">Created {{ po.created_at }}{% if po.received_at %}, received {{ po.received_at }}{% endif %}</span></p>
+
+<table>
+  <tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit cost</th><th class="num">Line total</th>
+      {% if po.status in ('draft', 'sent') %}<th class="num">Stock now</th>{% endif %}</tr>
+  {% for l in lines %}
+  <tr>
+    <td>{{ l.name }}</td>
+    <td class="num">{{ l.quantity|qty(l.unit) }}</td>
+    <td class="num">₹{{ '%.4g'|format(l.unit_cost) }}/{{ l.unit }}</td>
+    <td class="num">{{ (l.quantity * l.unit_cost)|inr }}</td>
+    {% if po.status in ('draft', 'sent') %}<td class="num muted">{{ l.stock|qty(l.unit) }}</td>{% endif %}
+  </tr>
+  {% endfor %}
+  <tr class="total"><td colspan="3">Total</td><td class="num">{{ total|inr }}</td>
+    {% if po.status in ('draft', 'sent') %}<td></td>{% endif %}</tr>
+</table>
+{% if po.status == 'sent' %}
+<p class="muted">Receiving the delivery adds these quantities to stock and updates each item's unit cost.</p>
+{% endif %}
+{% endblock %}

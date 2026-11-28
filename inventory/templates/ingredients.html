@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Ingredients{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Ingredients</h1>
+  <a class="button" href="{{ url_for('inv.new_ingredient') }}">Add ingredient</a>
+</div>
+<table>
+  <tr><th>Name</th><th class="num">In stock</th><th class="num">Reorder at</th><th class="num">Par</th>
+      <th class="num">Cost</th><th class="num">Stock value</th><th>Supplier</th></tr>
+  {% for i in ingredients %}
+  <tr class="{{ 'lowrow' if i.stock <= i.reorder_level }}">
+    <td><a href="{{ url_for('inv.ingredient', item_id=i.id) }}">{{ i.name }}</a></td>
+    <td class="num">{{ i.stock|qty(i.unit) }}</td>
+    <td class="num">{{ i.reorder_level|qty(i.unit) }}</td>
+    <td class="num">{{ i.par_level|qty(i.unit) }}</td>
+    <td class="num">{{ (i.unit_cost * (1 if i.unit == 'pcs' else 1000))|inr }}/{{ {'g': 'kg', 'ml': 'L', 'pcs': 'pc'}[i.unit] }}</td>
+    <td class="num">{{ (i.stock * i.unit_cost)|inr }}</td>
+    <td>{{ i.supplier or '—' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">No ingredients yet.</td></tr>
+  {% endfor %}
+</table>
+{% set ns = namespace(total=0) %}
+{% for i in ingredients %}{% set ns.total = ns.total + i.stock * i.unit_cost %}{% endfor %}
+<p class="muted">Total stock value: {{ ns.total|inr }}</p>
+{% endblock %}

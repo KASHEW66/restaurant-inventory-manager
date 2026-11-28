@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Stock history{% endblock %}
+{% block content %}
+<h1>Stock history</h1>
+<p class="filters">
+  <a href="{{ url_for('inv.movements') }}" class="{{ 'on' if not reason }}">All</a>
+  {% for r in ['sale', 'purchase', 'waste', 'count'] %}
+  <a href="{{ url_for('inv.movements', reason=r) }}" class="{{ 'on' if reason == r }}">{{ r }}</a>
+  {% endfor %}
+</p>
+<table>
+  <tr><th>When</th><th>Ingredient</th><th>Type</th><th class="num">Change</th><th>Note</th></tr>
+  {% for m in movements %}
+  <tr>
+    <td class="muted">{{ m.created_at }}</td>
+    <td><a href="{{ url_for('inv.ingredient', item_id=m.ingredient_id) }}">{{ m.name }}</a></td>
+    <td><span class="tag {{ m.reason }}">{{ m.reason }}</span></td>
+    <td class="num {{ 'bad' if m.change < 0 }}">{{ '%+d'|format(m.change) }} {{ m.unit }}</td>
+    <td class="muted">{{ m.note }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">Nothing recorded yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

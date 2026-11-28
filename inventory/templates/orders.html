@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Purchase orders{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Purchase orders</h1>
+  <form method="post" action="{{ url_for('inv.generate_orders') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button>Draft orders for low stock</button>
+  </form>
+</div>
+<table>
+  <tr><th>#</th><th>Supplier</th><th>Status</th><th class="num">Lines</th><th class="num">Total</th><th>Created</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td><a href="{{ url_for('inv.order', po_id=o.id) }}">PO-{{ '%04d'|format(o.id) }}</a></td>
+    <td>{{ o.supplier }}</td>
+    <td><span class="tag {{ o.status }}">{{ o.status }}</span></td>
+    <td class="num">{{ o.lines }}</td>
+    <td class="num">{{ o.total|inr }}</td>
+    <td class="muted">{{ o.created_at }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">No purchase orders yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

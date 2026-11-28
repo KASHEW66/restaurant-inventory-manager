@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<h1>Menu</h1>
+<p class="muted">Food cost is worked out from each recipe and current ingredient prices. Most restaurants aim for 25–35%.</p>
+<table>
+  <tr><th>Dish</th><th class="num">Price</th><th class="num">Food cost</th><th class="num">Food cost %</th>
+      <th class="num">Margin</th><th></th></tr>
+  {% for d in dishes %}
+  <tr class="{{ 'inactive' if not d.active }}">
+    <td><a href="{{ url_for('inv.dish', dish_id=d.id) }}">{{ d.name }}</a></td>
+    <td class="num">{{ d.price|inr }}</td>
+    <td class="num">{{ d.food_cost|inr }}</td>
+    <td class="num {{ 'bad' if d.food_cost_pct > 0.35 }}">{{ '%.0f'|format(d.food_cost_pct * 100) }}%</td>
+    <td class="num">{{ d.margin|inr }}</td>
+    <td class="muted">{{ 'no recipe' if not d.ingredients }}{{ ' · off menu' if not d.active }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Add dish</h2>
+<form method="post" class="form inline">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input name="name" placeholder="Dish name" required maxlength="80">
+  <input name="price" type="number" step="0.01" min="0.01" placeholder="Price (₹)" required>
+  <button>Add and edit recipe</button>
+</form>
+{% endblock %}

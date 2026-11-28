@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<h1>Suppliers</h1>
+<table>
+  <tr><th>Name</th><th>Phone</th><th>Email</th><th class="num">Items supplied</th></tr>
+  {% for s in suppliers %}
+  <tr><td>{{ s.name }}</td><td>{{ s.phone }}</td><td>{{ s.email }}</td><td class="num">{{ s['items'] }}</td></tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">No suppliers yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Add supplier</h2>
+<form method="post" class="form inline">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input name="name" placeholder="Name" required maxlength="80">
+  <input name="phone" placeholder="Phone" maxlength="80">
+  <input name="email" placeholder="Email" type="email" maxlength="80">
+  <button>Add</button>
+</form>
+{% endblock %}

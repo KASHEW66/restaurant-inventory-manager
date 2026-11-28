@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kitchen Stock{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('inv.dashboard') }}">Kitchen Stock</a>
+  <nav>
+    {% set here = request.endpoint %}
+    <a href="{{ url_for('inv.dashboard') }}" class="{{ 'on' if here == 'inv.dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('inv.sales') }}" class="{{ 'on' if here == 'inv.sales' }}">Record sales</a>
+    <a href="{{ url_for('inv.ingredients') }}" class="{{ 'on' if 'ingredient' in here }}">Ingredients</a>
+    <a href="{{ url_for('inv.dishes') }}" class="{{ 'on' if 'dish' in here }}">Menu</a>
+    <a href="{{ url_for('inv.orders') }}" class="{{ 'on' if 'order' in here }}">Orders</a>
+    <a href="{{ url_for('inv.suppliers') }}" class="{{ 'on' if here == 'inv.suppliers' }}">Suppliers</a>
+    <a href="{{ url_for('inv.movements') }}" class="{{ 'on' if here == 'inv.movements' }}">History</a>
+  </nav>
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
